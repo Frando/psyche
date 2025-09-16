@@ -32,7 +32,7 @@ use tokio::{
     time::interval,
 };
 use tokio_util::sync::CancellationToken;
-use tracing::{debug, error, info, trace, trace_span, warn};
+use tracing::{debug, error, info, trace, trace_span, warn, Instrument};
 
 pub type TUIStates = (ClientTUIState, NetworkTUIState);
 
@@ -67,6 +67,7 @@ impl<T: NodeIdentity, A: AuthenticatableIdentity + 'static, B: Backend<T> + 'sta
         let (tx_tui, rx_tui) = watch::channel::<TUIStates>(Default::default());
         let req_tui_state = Arc::new(Notify::new());
 
+        let me = p2p.node_id();
         let identity = init_config.identity;
         let network_identity = init_config.network_identity.clone();
         let private_key = init_config.private_key.clone();
@@ -678,7 +679,7 @@ impl<T: NodeIdentity, A: AuthenticatableIdentity + 'static, B: Backend<T> + 'sta
                 }
 
                 p2p_shutdown.await
-            }
+            }.instrument(tracing::error_span!("client", me=%me.fmt_short()))
         });
 
         Self {

@@ -21,6 +21,7 @@ use serde::{Deserialize, Serialize};
 use tokio::select;
 use tokio::task::JoinHandle;
 use tracing::debug;
+use tracing::Instrument;
 
 use crate::server::CoordinatorServerHandle;
 use crate::test_utils::Setup;
@@ -117,7 +118,9 @@ impl ClientHandle {
 
     pub async fn run_client(&mut self) -> Result<JoinHandle<()>> {
         let client = self.client.take().unwrap();
-        let handle = tokio::spawn(async move { client.run().await.unwrap() });
+        let handle = tokio::spawn(
+            async move { client.run().await.unwrap() }.instrument(tracing::Span::current()),
+        );
         Ok(handle)
     }
 }

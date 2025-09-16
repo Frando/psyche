@@ -155,7 +155,7 @@ impl Router {
                 join_set.shutdown().await;
             }
         };
-        let task = tokio::task::spawn(run_loop_fut);
+        let task = tokio::task::spawn(run_loop_fut.instrument(tracing::Span::current()));
         let task = AbortOnDropHandle::new(task);
 
         Ok(Router {
@@ -210,7 +210,10 @@ async fn handle_connection<A: Allowlist + 'static + Send>(
     let connection = match connecting.await {
         Ok(connection) => connection,
         Err(err) => {
-            warn!("Failed to establish connection: {err:#}");
+            warn!(
+                "Failed to establish connection for alpn {}: {err:#}",
+                String::from_utf8_lossy(&alpn)
+            );
             return;
         }
     };

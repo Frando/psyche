@@ -221,6 +221,7 @@ impl App {
     }
 
     /// Runs the already-created app (doesn't need params anymore).
+    #[tracing::instrument("client-run", skip_all, fields(me=self.p2p.as_ref().map(|p2p| p2p.node_id().fmt_short()).unwrap_or_default()))]
     pub async fn run(mut self, params: AppParams) -> Result<()> {
         debug!("Starting app loop");
 
