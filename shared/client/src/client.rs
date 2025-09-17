@@ -32,7 +32,7 @@ use tokio::{
     time::interval,
 };
 use tokio_util::sync::CancellationToken;
-use tracing::{debug, error, info, trace, trace_span, warn, Instrument};
+use tracing::{debug, error, info, trace, trace_span, warn};
 
 pub type TUIStates = (ClientTUIState, NetworkTUIState);
 
@@ -679,7 +679,7 @@ impl<T: NodeIdentity, A: AuthenticatableIdentity + 'static, B: Backend<T> + 'sta
                 }
 
                 p2p_shutdown.await
-            }.instrument(tracing::error_span!("client", me=%me.fmt_short()))
+            }
         });
 
         Self {
